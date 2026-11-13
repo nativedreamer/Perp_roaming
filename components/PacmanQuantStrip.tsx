@@ -19,14 +19,14 @@ export const PacmanQuantStrip: React.FC<PacmanQuantStripProps> = ({
   const isBullish = lastDirection === 'LONG';
 
   return (
-    <div className="w-full bg-[#060a14] border border-cyan-500/20 rounded-xl overflow-hidden shadow-lg transition-all duration-300">
+    <div className="glass-surface w-full overflow-hidden rounded-[26px] transition-all duration-300">
       {/* Top micro bar */}
       <div className="flex items-center justify-between px-3 py-1.5 bg-[#0a0f1d] border-b border-cyan-500/10 text-xs">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
           <span className="font-mono text-[11px] font-bold text-cyan-400 tracking-wider flex items-center gap-1.5">
-            ARCADE QUANT LABYRINTH
-            <span className="text-[10px] text-slate-500 font-normal">· v6.4 CHOMP ENGINE</span>
+            LIVE SCAN PULSE
+            <span className="text-[10px] text-[#9bb3a8] font-normal">· market context</span>
           </span>
         </div>
 

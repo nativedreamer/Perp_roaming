@@ -358,8 +358,11 @@ export default function DashboardPage() {
     setIsManualAnalysisOpen(true);
   };
 
+  const highConvictionCount = signals.filter((signal) => signal.strengthScore >= 80).length;
+  const positivePnl = account.unrealizedPnl >= 0;
+
   return (
-    <div className="min-h-screen bg-[#030712] text-slate-100 flex flex-col font-sans pb-12 selection:bg-cyan-500/30">
+    <div className="min-h-screen bg-[#07110f] text-slate-100 flex flex-col pb-16 selection:bg-emerald-500/30">
       {/* 3-Zone Top Header */}
       <Header
         account={account}
@@ -391,7 +394,25 @@ export default function DashboardPage() {
       )}
 
       {/* Main Container */}
-      <main className="max-w-[1720px] w-full mx-auto px-3 sm:px-5 py-4 flex flex-col gap-4">
+      <main className="mx-auto flex w-full max-w-[1720px] flex-1 flex-col gap-7 px-4 py-6 sm:px-7 sm:py-8 lg:px-10">
+        <section className="relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#18372c] via-[#10251e] to-[#0c1a17] p-5 shadow-[0_28px_90px_rgba(0,0,0,.22)] sm:p-8 lg:p-10">
+          <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[#b9f6d0]/10 blur-3xl" />
+          <div className="relative grid gap-8 lg:grid-cols-[1.25fr_.75fr] lg:items-end">
+            <div>
+              <div className="mb-4 flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#b9f6d0]"><span className="live-pulse h-2 w-2 rounded-full bg-[#67e69a]" />24/7 scanner active<span className="text-white/25">/</span><span className="text-[#9bb3a8]">Simulation first</span></div>
+              <h2 className="max-w-2xl text-3xl font-semibold leading-[1.02] tracking-[-0.055em] text-white sm:text-5xl">Find the signal<br /><span className="text-[#b9f6d0]">before the noise.</span></h2>
+              <p className="mt-5 max-w-xl text-sm leading-6 text-[#b7c9bf] sm:text-base">Scan the perpetual universe, understand the selected market, and execute a paper trade only when the evidence earns it.</p>
+              <div className="mt-7 flex flex-wrap items-center gap-3"><button onClick={() => setIsManualAnalysisOpen(true)} className="pressable rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#0b1715] hover:bg-[#b9f6d0]">Open market analysis</button><button onClick={() => setIsBacktestOpen(true)} className="pressable rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Review a backtest <span className="ml-1 text-[#ffd38a]">→</span></button></div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
+              <div className="rounded-2xl border border-white/10 bg-black/15 p-4"><span className="text-[10px] uppercase tracking-[0.14em] text-[#9bb3a8]">Pairs</span><strong className="mt-2 block text-2xl font-semibold tabular-nums text-white">{availablePairs.length}</strong><span className="mt-1 block text-[11px] text-[#9bb3a8]">available to scan</span></div>
+              <div className="rounded-2xl border border-white/10 bg-black/15 p-4"><span className="text-[10px] uppercase tracking-[0.14em] text-[#9bb3a8]">Signals</span><strong className="mt-2 block text-2xl font-semibold tabular-nums text-[#b9f6d0]">{highConvictionCount || '—'}</strong><span className="mt-1 block text-[11px] text-[#9bb3a8]">80+ conviction</span></div>
+              <div className="rounded-2xl border border-white/10 bg-black/15 p-4"><span className="text-[10px] uppercase tracking-[0.14em] text-[#9bb3a8]">Paper equity</span><strong className="mt-2 block text-2xl font-semibold tabular-nums text-white">${account.equity.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong><span className="mt-1 block text-[11px] text-[#9bb3a8]">simulation account</span></div>
+              <div className="rounded-2xl border border-white/10 bg-black/15 p-4"><span className="text-[10px] uppercase tracking-[0.14em] text-[#9bb3a8]">Open PnL</span><strong className={`mt-2 block text-2xl font-semibold tabular-nums ${positivePnl ? 'text-[#b9f6d0]' : 'text-[#ff9fae]'}`}>{positivePnl ? '+' : ''}${account.unrealizedPnl.toFixed(2)}</strong><span className="mt-1 block text-[11px] text-[#9bb3a8]">{positions.length} active position{positions.length === 1 ? '' : 's'}</span></div>
+            </div>
+          </div>
+        </section>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/8 bg-white/[.025] px-4 py-3 text-xs text-[#9bb3a8]"><span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#67e69a]" />Selected market: <strong className="text-white">{selectedSymbol}</strong> · timeframe {currentTf}</span><span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#b9f6d0]">{isScanning ? `Sweeping ${currentScanningSymbol || 'pairs'} · ${scanProgress}%` : 'Scanner paused'}</span></div>
         {/* 2D Pacman Flare Strip */}
         <ErrorBoundary>
           <PacmanQuantStrip

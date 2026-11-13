@@ -79,7 +79,7 @@ export const OrderBlocksChart: React.FC<OrderBlocksChartProps> = ({
     : null;
 
   return (
-    <div className="bg-[#080d1a] border border-cyan-500/20 rounded-xl p-3 sm:p-4 shadow-xl flex flex-col gap-2">
+    <div className="glass-surface rounded-[26px] p-3 sm:p-4 shadow-xl flex flex-col gap-2">
       {/* Top Chart Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800 text-xs font-mono">
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">

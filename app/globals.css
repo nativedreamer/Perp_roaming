@@ -2,126 +2,79 @@
 
 @layer base {
   :root {
-    --color-bg-base: #030712;
-    --color-bg-surface: #080d1a;
-    --color-bg-elevated: #0f172a;
-    --color-border-subtle: #1e293b;
-    --color-border-glow: rgba(0, 240, 255, 0.25);
-    
-    --neon-cyan: #00f0ff;
-    --neon-green: #10b981;
-    --neon-emerald: #00ff88;
-    --neon-red: #f43f5e;
-    --neon-amber: #f59e0b;
-    --neon-purple: #a855f7;
+    --ink-950: #07110f;
+    --ink-900: #0b1715;
+    --ink-850: #10211d;
+    --glass: rgba(19, 39, 34, 0.72);
+    --glass-strong: rgba(25, 49, 43, 0.9);
+    --line: rgba(202, 255, 224, 0.12);
+    --line-strong: rgba(202, 255, 224, 0.22);
+    --mint: #b9f6d0;
+    --mint-strong: #67e69a;
+    --amber: #ffd38a;
+    --rose: #ff9fae;
+    --muted: #9bb3a8;
   }
 
+  * { box-sizing: border-box; }
+  html { background: var(--ink-950); }
   body {
-    background-color: #030712;
-    color: #f1f5f9;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    margin: 0;
+    background:
+      radial-gradient(circle at 10% -10%, rgba(103, 230, 154, 0.12), transparent 34rem),
+      radial-gradient(circle at 92% 8%, rgba(255, 211, 138, 0.08), transparent 28rem),
+      var(--ink-950);
+    color: #f3faf5;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
     overflow-x: hidden;
+    text-rendering: optimizeLegibility;
   }
-
-  .font-mono {
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  }
-
-  .tabular-nums {
-    font-variant-numeric: tabular-nums;
-  }
+  button, input, select { font: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+  ::selection { background: rgba(185, 246, 208, 0.24); color: white; }
 }
 
-/* Custom terminal scrollbars */
-::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+.font-mono {
+  font-family: "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.01em;
 }
-::-webkit-scrollbar-track {
-  background: #030712;
-}
-::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #334155;
-}
+.tabular-nums { font-variant-numeric: tabular-nums; }
 
-/* Radar scanline animation */
-@keyframes radar-sweep {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.glass-chrome {
+  background: rgba(9, 22, 18, 0.76);
+  border-color: var(--line);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
 }
-
-.animate-radar-sweep {
-  animation: radar-sweep 4s linear infinite;
+.glass-surface {
+  background: linear-gradient(145deg, rgba(28, 55, 47, 0.78), rgba(12, 28, 24, 0.9));
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
 }
+.pressable { transition: transform 180ms cubic-bezier(.22, 1, .36, 1), background-color 180ms ease, border-color 180ms ease, color 180ms ease; }
+.pressable:active { transform: scale(0.975); }
+.pressable:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+.live-pulse { box-shadow: 0 0 0 0 rgba(103, 230, 154, 0.45); animation: pulse-ring 2.2s infinite; }
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(103, 230, 154, 0.38); } 70% { box-shadow: 0 0 0 8px rgba(103, 230, 154, 0); } 100% { box-shadow: 0 0 0 0 rgba(103, 230, 154, 0); } }
 
-/* ===================================================
-   2D PACMAN QUANT ARCADE CSS ANIMATIONS
-   =================================================== */
+/* Retain chart/radar semantics, but lower their visual intensity. */
+.glow-cyan, .glow-emerald, .glow-red { box-shadow: 0 14px 44px rgba(0, 0, 0, .18); }
+.border-glow-cyan { border-color: var(--line-strong); }
 
-@keyframes pacman-chomp-upper {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-35deg); }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--ink-950); }
+::-webkit-scrollbar-thumb { background: #27463b; border-radius: 999px; border: 2px solid var(--ink-950); }
+::-webkit-scrollbar-thumb:hover { background: #3c6654; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 1ms !important; }
+  .pressable:active { transform: none; }
 }
-
-@keyframes pacman-chomp-lower {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(35deg); }
+@media (prefers-reduced-transparency: reduce) {
+  .glass-chrome, .glass-surface { background: #10251e; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
-
-@keyframes pacman-run-across {
-  0% { transform: translateX(-60px); }
-  100% { transform: translateX(calc(100vw + 80px)); }
-}
-
-@keyframes ghost-bounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
-@keyframes dot-flash {
-  0%, 100% { opacity: 0.3; transform: scale(0.85); }
-  50% { opacity: 1; transform: scale(1.1); }
-}
-
-.pacman-upper {
-  animation: pacman-chomp-upper 0.28s infinite ease-in-out;
-  transform-origin: bottom center;
-}
-
-.pacman-lower {
-  animation: pacman-chomp-lower 0.28s infinite ease-in-out;
-  transform-origin: top center;
-}
-
-.pacman-runner {
-  animation: pacman-run-across 18s linear infinite;
-}
-
-.ghost-bob {
-  animation: ghost-bounce 0.7s ease-in-out infinite;
-}
-
-.dot-pulse {
-  animation: dot-flash 1.2s ease-in-out infinite;
-}
-
-/* Quant glowing utilities */
-.glow-cyan {
-  box-shadow: 0 0 16px -2px rgba(0, 240, 255, 0.35);
-}
-
-.glow-emerald {
-  box-shadow: 0 0 16px -2px rgba(16, 185, 129, 0.35);
-}
-
-.glow-red {
-  box-shadow: 0 0 16px -2px rgba(244, 63, 94, 0.35);
-}
-
-.border-glow-cyan {
-  border-color: rgba(0, 240, 255, 0.35);
+@media (prefers-contrast: more) {
+  .glass-chrome, .glass-surface { border-color: rgba(255, 255, 255, 0.35); }
 }

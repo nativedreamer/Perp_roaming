@@ -57,7 +57,7 @@ export const SignalRadarTable: React.FC<SignalRadarTableProps> = ({
   });
 
   return (
-    <div className="bg-[#080d1a] border border-cyan-500/20 rounded-xl p-3 sm:p-5 shadow-xl flex flex-col gap-3">
+    <div className="glass-surface rounded-[26px] p-3 sm:p-5 shadow-xl flex flex-col gap-3">
       {/* Top Controls Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-2 border-b border-slate-800">
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">

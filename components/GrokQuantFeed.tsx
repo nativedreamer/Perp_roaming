@@ -83,7 +83,7 @@ export const GrokQuantFeed: React.FC<GrokQuantFeedProps> = ({
   }, [latestFill]);
 
   return (
-    <div className="bg-[#080d1a] border border-cyan-500/20 rounded-xl p-3 sm:p-4 shadow-xl flex flex-col h-[280px]">
+    <div className="glass-surface rounded-[26px] p-3 sm:p-4 shadow-xl flex flex-col h-[280px]">
       {/* Header */}
       <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800">
         <div className="flex items-center gap-2">
