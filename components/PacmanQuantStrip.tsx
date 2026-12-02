@@ -19,26 +19,26 @@ export const PacmanQuantStrip: React.FC<PacmanQuantStripProps> = ({
   const isBullish = lastDirection === 'LONG';
 
   return (
-    <div className="glass-surface w-full overflow-hidden rounded-[26px] transition-all duration-300">
+    <div className="glass-surface w-full overflow-hidden rounded-3xl transition-all duration-300">
       {/* Top micro bar */}
-      <div className="flex items-center justify-between px-3 py-1.5 bg-[#0a0f1d] border-b border-cyan-500/10 text-xs">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-fill border-b border-cyan-500/10 text-xs">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-          <span className="font-mono text-[11px] font-bold text-cyan-400 tracking-wider flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 "></span>
+          <span className="text-[11px] font-bold text-fg tracking-wider flex items-center gap-1.5">
             LIVE SCAN PULSE
             <span className="text-[10px] text-[#9bb3a8] font-normal">· market context</span>
           </span>
         </div>
 
-        <div className="flex items-center gap-3 text-[11px] text-slate-400">
-          <span className="hidden sm:inline font-mono">
-            SENTIMENT: <strong className={isBullish ? 'text-emerald-400' : 'text-rose-400'}>{isBullish ? 'BULL RUN (ENERGIZED)' : 'BEAR SQUEEZE'}</strong>
+        <div className="flex items-center gap-3 text-[11px] text-muted">
+          <span className="hidden sm:inline">
+            SENTIMENT: <strong className={isBullish ? 'text-green' : 'text-red'}>{isBullish ? 'BULL RUN (ENERGIZED)' : 'BEAR SQUEEZE'}</strong>
           </span>
-          <span className="hidden md:inline font-mono text-slate-500">·</span>
-          <span className="hidden md:inline font-mono text-cyan-300">{openPositionsCount} LIVE FILLS</span>
+          <span className="hidden md:inline text-muted">·</span>
+          <span className="hidden md:inline text-fg">{openPositionsCount} LIVE FILLS</span>
           <button
             onClick={() => setMinimized(!minimized)}
-            className="text-slate-400 hover:text-white transition-colors p-0.5"
+            className="text-muted hover:text-fg transition-colors p-0.5"
             title={minimized ? "Expand arcade" : "Minimize arcade"}
           >
             {minimized ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
@@ -80,7 +80,7 @@ export const PacmanQuantStrip: React.FC<PacmanQuantStripProps> = ({
                 <circle cx="50" cy="25" r="4.5" fill="#000" />
               </svg>
               {/* Quant Alpha Bubble */}
-              <span className="absolute -top-3.5 -right-3 text-[9px] font-mono font-bold text-emerald-400 bg-emerald-950/80 px-1 rounded border border-emerald-500/30 whitespace-nowrap">
+              <span className="absolute -top-3.5 -right-3 text-[9px] font-bold text-green bg-green-soft px-1 rounded border border-line whitespace-nowrap">
                 +ALPHA
               </span>
             </div>
@@ -143,11 +143,11 @@ export const PacmanQuantStrip: React.FC<PacmanQuantStripProps> = ({
           </div>
 
           {/* Right side live status ticker */}
-          <div className="ml-auto z-20 flex items-center gap-3 bg-[#0a0f1d]/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-cyan-500/20 text-xs">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="ml-auto z-20 flex items-center gap-3 bg-fill/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-line text-xs">
+            <Sparkles className="w-3.5 h-3.5 text-fg" />
             <div className="flex flex-col text-right">
-              <span className="font-mono text-[10px] text-slate-400">ORDER BLOCKS RADAR</span>
-              <span className="font-mono text-xs font-bold text-emerald-400">SWEEPING 24/7 PERPS</span>
+              <span className="text-[10px] text-muted">ORDER BLOCKS RADAR</span>
+              <span className="text-xs font-bold text-green">SWEEPING 24/7 PERPS</span>
             </div>
           </div>
         </div>

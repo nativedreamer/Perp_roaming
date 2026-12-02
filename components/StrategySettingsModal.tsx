@@ -1,6 +1,6 @@
 import React from 'react';
 import { StrategyConfig } from '../lib/types';
-import { X, Sliders, Check, Sparkles, Shield, Cpu } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 
 interface StrategySettingsModalProps {
   isOpen: boolean;
@@ -9,290 +9,151 @@ interface StrategySettingsModalProps {
   onUpdateConfig: (newConfig: Partial<StrategyConfig>) => void;
 }
 
+const STRATEGIES: { id: StrategyConfig['activeStrategy']; title: string; detail: string }[] = [
+  {
+    id: 'WEIGHTED',
+    title: 'Weighted book',
+    detail: 'Twenty scripts. Direction 30, trigger 25, structure 20, higher timeframe 15, participation 10.',
+  },
+  { id: 'ORDER_BLOCKS_EMA', title: 'Order blocks', detail: 'EMA 10/30 with volumetric order blocks.' },
+  { id: 'VWAP_EMA', title: 'VWAP and EMA', detail: 'EMA 9/21, 200 EMA, and session VWAP.' },
+  { id: 'HYBRID_CONFLUENCE', title: 'Hybrid', detail: 'Either order-block or VWAP engine can fire.' },
+  { id: 'LEO_2_1', title: 'Leo 2:1', detail: 'Supertrend, MACD, EMA 150/250, and risk sizing.' },
+];
+
+const TIMEFRAMES = ['1m', '3m', '5m', '15m', '30m', '1h', '4h', '1d'];
+
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-xs text-muted">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+const inputClass = 'min-h-11 w-full rounded-xl border border-line bg-fill px-3 text-sm text-fg';
+
 export const StrategySettingsModal: React.FC<StrategySettingsModalProps> = ({
   isOpen,
   onClose,
   config,
-  onUpdateConfig
+  onUpdateConfig,
 }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#080d1a] border border-cyan-500/30 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-slate-800">
-          <div className="flex items-center gap-2">
-            <Sliders className="w-5 h-5 text-cyan-400" />
-            <h3 className="font-mono text-sm font-bold text-white">
-              QUANT STRATEGY & RISK PARAMETERS
-            </h3>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">
+      <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-line bg-surface sm:rounded-3xl">
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <div>
+            <p className="text-xs text-muted">Scanner</p>
+            <h3 className="text-lg font-semibold">Settings</h3>
           </div>
-          <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white">
-            <X className="w-5 h-5" />
+          <button type="button" onClick={onClose} className="grid h-11 w-11 place-items-center rounded-xl bg-fill" aria-label="Close">
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Content */}
-        <div className="p-5 overflow-y-auto space-y-5 font-mono text-xs">
-          {/* Strategy Selection */}
-          <div>
-            <label className="text-[11px] text-cyan-300 font-bold block mb-2 uppercase flex items-center gap-1.5">
-              <Cpu className="w-3.5 h-3.5" /> Core Quantitative Engine
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              <button
-                onClick={() => onUpdateConfig({ activeStrategy: 'ORDER_BLOCKS_EMA' })}
-                className={`p-2.5 rounded-lg border text-left flex flex-col gap-1 transition-all ${
-                  config.activeStrategy === 'ORDER_BLOCKS_EMA'
-                    ? 'bg-cyan-950/60 border-cyan-400 text-white shadow-[0_0_12px_rgba(0,240,255,0.25)]'
-                    : 'bg-[#0a0f1d] border-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                <span className="font-bold text-[11px] text-cyan-400 flex items-center gap-1">
-                  Pine Script v6
-                  {config.activeStrategy === 'ORDER_BLOCKS_EMA' && <Check className="w-3 h-3 text-cyan-400" />}
-                </span>
-                <span className="text-[10px] text-slate-300">EMA 10/30 + Volumetric Order Blocks</span>
-              </button>
-
-              <button
-                onClick={() => onUpdateConfig({ activeStrategy: 'VWAP_EMA' })}
-                className={`p-2.5 rounded-lg border text-left flex flex-col gap-1 transition-all ${
-                  config.activeStrategy === 'VWAP_EMA'
-                    ? 'bg-cyan-950/60 border-cyan-400 text-white shadow-[0_0_12px_rgba(0,240,255,0.25)]'
-                    : 'bg-[#0a0f1d] border-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                <span className="font-bold text-[11px] text-cyan-400 flex items-center gap-1">
-                  Perp Roaming Classic
-                  {config.activeStrategy === 'VWAP_EMA' && <Check className="w-3 h-3 text-cyan-400" />}
-                </span>
-                <span className="text-[10px] text-slate-300">EMA 9/21 + 200 EMA + Session VWAP</span>
-              </button>
-
-              <button
-                onClick={() => onUpdateConfig({ activeStrategy: 'HYBRID_CONFLUENCE' })}
-                className={`p-2.5 rounded-lg border text-left flex flex-col gap-1 transition-all ${
-                  config.activeStrategy === 'HYBRID_CONFLUENCE'
-                    ? 'bg-cyan-950/60 border-cyan-400 text-white shadow-[0_0_12px_rgba(0,240,255,0.25)]'
-                    : 'bg-[#0a0f1d] border-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                <span className="font-bold text-[11px] text-purple-400 flex items-center gap-1">
-                  Hybrid Confluence
-                  {config.activeStrategy === 'HYBRID_CONFLUENCE' && <Check className="w-3 h-3 text-purple-400" />}
-                </span>
-                <span className="text-[10px] text-slate-300">Dual Engine Confluence Radar</span>
-              </button>
-              <button
-                onClick={() => onUpdateConfig({ activeStrategy: 'LEO_2_1' })}
-                className={`p-2.5 rounded-lg border text-left flex flex-col gap-1 transition-all ${
-                  config.activeStrategy === 'LEO_2_1'
-                    ? 'bg-amber-950/60 border-amber-400 text-white shadow-[0_0_12px_rgba(251,191,36,0.25)]'
-                    : 'bg-[#0a0f1d] border-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                <span className="font-bold text-[11px] text-amber-400 flex items-center gap-1">
-                  Leo 2:1 Backtest
-                  {config.activeStrategy === 'LEO_2_1' && <Check className="w-3 h-3 text-amber-400" />}
-                </span>
-                <span className="text-[10px] text-slate-300">Supertrend + MACD + EMA150/250 + risk sizing</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Strategy Inputs */}
-          <div className="bg-[#050811] p-3.5 rounded-xl border border-slate-800 space-y-3">
-            <h4 className="text-[11px] text-slate-300 font-bold uppercase flex items-center gap-1.5">
-              <Sliders className="w-3.5 h-3.5 text-cyan-400" /> Signal & Indicator Inputs
-            </h4>
-
-            {/* Timeframe option */}
-            <div>
-              <label className="text-[10px] text-slate-400 block mb-1 uppercase font-bold">Default Screener & Execution Timeframe</label>
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
-                {['1m', '3m', '5m', '15m', '30m', '1h', '4h', '1d'].map((tf) => (
-                  <button
-                    key={tf}
-                    type="button"
-                    onClick={() => onUpdateConfig({ scannerTimeframe: tf })}
-                    className={`py-1 rounded text-center text-xs font-bold border transition-colors ${
-                      (config.scannerTimeframe || '5m') === tf
-                        ? 'bg-cyan-500 text-black border-cyan-400 shadow-[0_0_8px_rgba(0,240,255,0.4)]'
-                        : 'bg-[#0a0f1d] border-slate-800 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {tf}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div>
-                <label className="text-[10px] text-slate-400 block mb-1">Fast EMA</label>
-                <input
-                  type="number"
-                  value={config.fastMA}
-                  onChange={e => onUpdateConfig({ fastMA: Number(e.target.value) })}
-                  className="w-full bg-[#0a0f1d] border border-slate-800 rounded p-1.5 text-white"
-                />
-              </div>
-
-              <div>
-                <label className="text-[10px] text-slate-400 block mb-1">Slow EMA</label>
-                <input
-                  type="number"
-                  value={config.slowMA}
-                  onChange={e => onUpdateConfig({ slowMA: Number(e.target.value) })}
-                  className="w-full bg-[#0a0f1d] border border-slate-800 rounded p-1.5 text-white"
-                />
-              </div>
-
-              <div>
-                <label className="text-[10px] text-slate-400 block mb-1">ATR Length</label>
-                <input
-                  type="number"
-                  value={config.atrLength}
-                  onChange={e => onUpdateConfig({ atrLength: Number(e.target.value) })}
-                  className="w-full bg-[#0a0f1d] border border-slate-800 rounded p-1.5 text-white"
-                />
-              </div>
-
-              <div>
-                <label className="text-[10px] text-slate-400 block mb-1">SL Multiplier</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={config.atrMultiplierSL}
-                  onChange={e => onUpdateConfig({ atrMultiplierSL: Number(e.target.value) })}
-                  className="w-full bg-[#0a0f1d] border border-slate-800 rounded p-1.5 text-white"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label className="text-[10px] text-slate-400 block mb-1">TP1 (33%) x ATR</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={config.tp1Multiplier}
-                  onChange={e => onUpdateConfig({ tp1Multiplier: Number(e.target.value) })}
-                  className="w-full bg-[#0a0f1d] border border-slate-800 rounded p-1.5 text-white"
-                />
-              </div>
-
-              <div>
-                <label className="text-[10px] text-slate-400 block mb-1">TP2 (33%) x ATR</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={config.tp2Multiplier}
-                  onChange={e => onUpdateConfig({ tp2Multiplier: Number(e.target.value) })}
-                  className="w-full bg-[#0a0f1d] border border-slate-800 rounded p-1.5 text-white"
-                />
-              </div>
-
-              <div>
-                <label className="text-[10px] text-slate-400 block mb-1">TP3 (34%) x ATR</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={config.tp3Multiplier}
-                  onChange={e => onUpdateConfig({ tp3Multiplier: Number(e.target.value) })}
-                  className="w-full bg-[#0a0f1d] border border-slate-800 rounded p-1.5 text-white"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Filters Confluence */}
-          <div className="bg-[#050811] p-3.5 rounded-xl border border-slate-800 space-y-2.5">
-            <h4 className="text-[11px] text-slate-300 font-bold uppercase flex items-center gap-1.5">
-              <Shield className="w-3.5 h-3.5 text-emerald-400" /> Algorithmic Filters
-            </h4>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={config.useOB}
-                  onChange={e => onUpdateConfig({ useOB: e.target.checked })}
-                  className="accent-cyan-400"
-                />
-                <span className="text-slate-300">Require Order Block Confluence</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={config.useRSI}
-                  onChange={e => onUpdateConfig({ useRSI: e.target.checked })}
-                  className="accent-cyan-400"
-                />
-                <span className="text-slate-300">Enable RSI Filter (≥50 / ≤50)</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={config.useVol}
-                  onChange={e => onUpdateConfig({ useVol: e.target.checked })}
-                  className="accent-cyan-400"
-                />
-                <span className="text-slate-300">Require Volume Spike (&gt;100%)</span>
-              </label>
-            </div>
-          </div>
-
-          {/* Paper Auto-Trading Rule */}
-          <div className="bg-[#050811] p-3.5 rounded-xl border border-slate-800 space-y-2.5">
-            <h4 className="text-[11px] text-slate-300 font-bold uppercase flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-amber-400" /> Paper Order Fill Automation
-            </h4>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-[10px] text-slate-400 block mb-1">Min Score to Auto-Fill (0-100)</label>
-                <input
-                  type="number"
-                  min="50"
-                  max="95"
-                  value={config.minScoreToExecute}
-                  onChange={e => onUpdateConfig({ minScoreToExecute: Number(e.target.value) })}
-                  className="w-full bg-[#0a0f1d] border border-slate-800 rounded p-1.5 text-white"
-                />
-              </div>
-
-              <div>
-                <label className="text-[10px] text-slate-400 block mb-1">Sound Synthesizer Audio</label>
+        <div className="space-y-6 overflow-y-auto px-5 py-5">
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Engine</p>
+            {STRATEGIES.map((item) => {
+              const on = config.activeStrategy === item.id;
+              return (
                 <button
-                  onClick={() => onUpdateConfig({ soundEnabled: !config.soundEnabled })}
-                  className={`w-full p-1.5 rounded border text-xs font-semibold ${
-                    config.soundEnabled
-                      ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-400'
-                      : 'bg-slate-800 border-slate-700 text-slate-400'
-                  }`}
+                  key={item.id}
+                  type="button"
+                  onClick={() => onUpdateConfig({ activeStrategy: item.id })}
+                  className={`flex w-full items-start gap-3 rounded-2xl border px-4 py-3 text-left ${on ? 'border-fg bg-fill' : 'border-line bg-surface'}`}
                 >
-                  {config.soundEnabled ? 'Synthesizer Audio ON' : 'Audio MUTED'}
+                  <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border ${on ? 'border-fg bg-fg text-bg' : 'border-line'}`}>
+                    {on && <Check className="h-3 w-3" />}
+                  </span>
+                  <span>
+                    <span className="block text-sm font-medium">{item.title}</span>
+                    <span className="mt-0.5 block text-xs leading-5 text-muted">{item.detail}</span>
+                  </span>
                 </button>
-              </div>
+              );
+            })}
+          </div>
+
+          <div>
+            <p className="mb-2 text-sm font-medium">Timeframe</p>
+            <div className="flex flex-wrap gap-2">
+              {TIMEFRAMES.map((tf) => (
+                <button
+                  key={tf}
+                  type="button"
+                  onClick={() => onUpdateConfig({ scannerTimeframe: tf })}
+                  className={`min-h-11 rounded-xl px-3 text-sm font-medium ${(config.scannerTimeframe || '5m') === tf ? 'bg-fg text-bg' : 'bg-fill text-muted'}`}
+                >
+                  {tf}
+                </button>
+              ))}
             </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Fast EMA">
+              <input className={inputClass} type="number" value={config.fastMA} onChange={(e) => onUpdateConfig({ fastMA: Number(e.target.value) })} />
+            </Field>
+            <Field label="Slow EMA">
+              <input className={inputClass} type="number" value={config.slowMA} onChange={(e) => onUpdateConfig({ slowMA: Number(e.target.value) })} />
+            </Field>
+            <Field label="ATR length">
+              <input className={inputClass} type="number" value={config.atrLength} onChange={(e) => onUpdateConfig({ atrLength: Number(e.target.value) })} />
+            </Field>
+            <Field label="Stop multiplier">
+              <input className={inputClass} type="number" step="0.1" value={config.atrMultiplierSL} onChange={(e) => onUpdateConfig({ atrMultiplierSL: Number(e.target.value) })} />
+            </Field>
+            <Field label="TP1 × ATR">
+              <input className={inputClass} type="number" step="0.1" value={config.tp1Multiplier} onChange={(e) => onUpdateConfig({ tp1Multiplier: Number(e.target.value) })} />
+            </Field>
+            <Field label="TP2 × ATR">
+              <input className={inputClass} type="number" step="0.1" value={config.tp2Multiplier} onChange={(e) => onUpdateConfig({ tp2Multiplier: Number(e.target.value) })} />
+            </Field>
+            <Field label="TP3 × ATR">
+              <input className={inputClass} type="number" step="0.1" value={config.tp3Multiplier} onChange={(e) => onUpdateConfig({ tp3Multiplier: Number(e.target.value) })} />
+            </Field>
+            <Field label="Auto-fill above">
+              <input className={inputClass} type="number" min="40" max="95" value={config.minScoreToExecute} onChange={(e) => onUpdateConfig({ minScoreToExecute: Number(e.target.value) })} />
+            </Field>
+          </div>
+          <p className="text-xs leading-5 text-muted">
+            Weighted fills only when a script group is not flat and the absolute score clears this line. Stars come from the score. Agreement is display-only.
+          </p>
+
+          <div className="space-y-3">
+            <Toggle on={config.useOB} label="Require an order block" onClick={() => onUpdateConfig({ useOB: !config.useOB })} />
+            <Toggle on={config.useRSI} label="Use the RSI filter" onClick={() => onUpdateConfig({ useRSI: !config.useRSI })} />
+            <Toggle on={config.useVol} label="Require a volume spike" onClick={() => onUpdateConfig({ useVol: !config.useVol })} />
+            <Toggle on={config.soundEnabled} label="Sound on fills" onClick={() => onUpdateConfig({ soundEnabled: !config.soundEnabled })} />
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="p-4 border-t border-slate-800 flex justify-end">
-          <button
-            onClick={onClose}
-            className="py-1.5 px-5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-mono text-xs font-bold transition-all shadow-[0_0_12px_rgba(0,240,255,0.25)]"
-          >
-            Apply Parameters
+        <div className="border-t border-line p-4">
+          <button type="button" onClick={onClose} className="min-h-11 w-full rounded-xl bg-fg text-sm font-medium text-bg">
+            Done
           </button>
         </div>
       </div>
     </div>
   );
 };
+
+function Toggle({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="flex min-h-11 w-full items-center justify-between rounded-2xl bg-fill px-4 text-sm">
+      <span>{label}</span>
+      <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${on ? 'bg-fg text-bg' : 'bg-surface text-muted'}`}>{on ? 'On' : 'Off'}</span>
+    </button>
+  );
+}

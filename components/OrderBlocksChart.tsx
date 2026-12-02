@@ -79,22 +79,22 @@ export const OrderBlocksChart: React.FC<OrderBlocksChartProps> = ({
     : null;
 
   return (
-    <div className="glass-surface rounded-[26px] p-3 sm:p-4 shadow-xl flex flex-col gap-2">
+    <div className="glass-surface rounded-3xl p-3 sm:p-4 shadow-xl flex flex-col gap-2">
       {/* Top Chart Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800 text-xs font-mono">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-line text-xs">
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <div className="flex items-center gap-1.5">
-            <span className="text-sm font-bold text-white">{symbol}</span>
+            <span className="text-sm font-bold text-fg">{symbol}</span>
             {onSelectTimeframe ? (
-              <div className="flex items-center bg-[#040712] rounded-lg p-0.5 border border-slate-800">
+              <div className="flex items-center bg-fill rounded-lg p-0.5 border border-line">
                 {TIMEFRAMES.map((tf) => (
                   <button
                     key={tf}
                     onClick={() => onSelectTimeframe(tf)}
                     className={`px-1.5 py-0.5 rounded text-[10px] font-bold transition-all ${
                       timeframe === tf
-                        ? 'bg-cyan-500 text-black shadow-[0_0_8px_rgba(0,240,255,0.4)]'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-fg text-bg '
+                        : 'text-muted hover:text-fg'
                     }`}
                   >
                     {tf}
@@ -102,43 +102,43 @@ export const OrderBlocksChart: React.FC<OrderBlocksChartProps> = ({
                 ))}
               </div>
             ) : (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 border border-slate-700">
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-fill text-fg border border-line">
                 {timeframe}
               </span>
             )}
           </div>
 
           {activeCandle && (
-            <div className="hidden sm:flex items-center gap-2 text-[11px] text-slate-400">
-              <span>O: <strong className="text-white">${formatPrice(activeCandle.o)}</strong></span>
-              <span>H: <strong className="text-emerald-400">${formatPrice(activeCandle.h)}</strong></span>
-              <span>L: <strong className="text-rose-400">${formatPrice(activeCandle.l)}</strong></span>
-              <span>C: <strong className="text-cyan-300">${formatPrice(activeCandle.c)}</strong></span>
+            <div className="hidden sm:flex items-center gap-2 text-[11px] text-muted">
+              <span>O: <strong className="text-fg">${formatPrice(activeCandle.o)}</strong></span>
+              <span>H: <strong className="text-green">${formatPrice(activeCandle.h)}</strong></span>
+              <span>L: <strong className="text-red">${formatPrice(activeCandle.l)}</strong></span>
+              <span>C: <strong className="text-fg">${formatPrice(activeCandle.c)}</strong></span>
             </div>
           )}
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 text-[10px]">
-          <span className="flex items-center gap-1 text-emerald-400">
+          <span className="flex items-center gap-1 text-green">
             <span className="w-2.5 h-0.5 bg-emerald-400 inline-block" /> EMA {fastMA}
           </span>
-          <span className="flex items-center gap-1 text-rose-400">
+          <span className="flex items-center gap-1 text-red">
             <span className="w-2.5 h-0.5 bg-rose-400 inline-block" /> EMA {slowMA}
           </span>
-          <span className="flex items-center gap-1 text-cyan-400">
-            <span className="w-2 h-2 bg-cyan-400/30 border border-cyan-400 inline-block" /> Order Block
+          <span className="flex items-center gap-1 text-fg">
+            <span className="w-2 h-2 bg-cyan-400/30 border border-fg inline-block" /> Order Block
           </span>
         </div>
       </div>
 
       {/* SVG Canvas */}
-      <div className="relative w-full h-[280px] bg-[#040712] rounded-lg overflow-hidden border border-slate-800/80">
+      <div className="relative w-full h-[280px] bg-fill rounded-lg overflow-hidden border border-line">
         {/* Horizontal grid lines */}
         <div className="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20">
-          <div className="border-b border-cyan-500/30 w-full" />
-          <div className="border-b border-cyan-500/30 w-full" />
-          <div className="border-b border-cyan-500/30 w-full" />
-          <div className="border-b border-cyan-500/30 w-full" />
+          <div className="border-b border-line w-full" />
+          <div className="border-b border-line w-full" />
+          <div className="border-b border-line w-full" />
+          <div className="border-b border-line w-full" />
         </div>
 
         <svg
@@ -231,11 +231,11 @@ export const OrderBlocksChart: React.FC<OrderBlocksChartProps> = ({
                 y1={getY(signal.tp3Price)}
                 x2={width}
                 y2={getY(signal.tp3Price)}
-                stroke="#00f0ff"
+                stroke="#6e6e73"
                 strokeWidth="1.5"
                 strokeDasharray="2 2"
               />
-              <text x={8} y={getY(signal.tp3Price) - 3} fill="#00f0ff" fontSize="9" fontFamily="monospace">
+              <text x={8} y={getY(signal.tp3Price) - 3} fill="#6e6e73" fontSize="9" fontFamily="monospace">
                 TP3 FINAL (34%): ${formatPrice(signal.tp3Price)}
               </text>
             </g>
@@ -321,7 +321,7 @@ export const OrderBlocksChart: React.FC<OrderBlocksChartProps> = ({
         </svg>
 
         {/* Price scale right side */}
-        <div className="absolute right-1 top-2 bottom-2 flex flex-col justify-between font-mono text-[9px] text-slate-500 pointer-events-none text-right">
+        <div className="absolute right-1 top-2 bottom-2 flex flex-col justify-between text-[9px] text-muted pointer-events-none text-right">
           <span>${formatPrice(maxPrice)}</span>
           <span>${formatPrice((maxPrice + minPrice) / 2)}</span>
           <span>${formatPrice(minPrice)}</span>

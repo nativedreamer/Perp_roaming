@@ -10,11 +10,10 @@ import {
 import { evaluateOrderBlocksEmaStrategy } from '../lib/strategies/orderBlocksEmaStrategy';
 import { evaluateVwapEmaStrategy } from '../lib/strategies/vwapEmaStrategy';
 import { evaluateLeo21Strategy } from '../lib/strategies/leo21Strategy';
-import { calcATR, calcEMA, calcRSI, calcVWAP, calcSMA } from '../lib/indicators';
+import { calcATR, calcEMA, calcRSI, calcVWAP, calcSMA, formatPrice } from '../lib/indicators';
 import { playOrderFillSound, playSignalChime, playTakeProfitSound } from '../lib/audio';
 
 import { Header } from '../components/Header';
-import { PacmanQuantStrip } from '../components/PacmanQuantStrip';
 import { GrokQuantFeed } from '../components/GrokQuantFeed';
 import { PaperTradingDesk } from '../components/PaperTradingDesk';
 import { OrderBlocksChart } from '../components/OrderBlocksChart';
@@ -23,10 +22,14 @@ import { BacktestModal } from '../components/BacktestModal';
 import { StrategySettingsModal } from '../components/StrategySettingsModal';
 import { ManualAnalysisModal } from '../components/ManualAnalysisModal';
 import { ErrorBoundary } from '../components/ErrorBoundary';
-import { formatPrice } from '../lib/indicators';
+import { scoreWeighted } from '../lib/weighted';
+
+function barsFor(strategy: StrategyConfig['activeStrategy']) {
+  return strategy === 'LEO_2_1' || strategy === 'WEIGHTED' ? 320 : 80;
+}
 
 const DEFAULT_CONFIG: StrategyConfig = {
-  activeStrategy: 'ORDER_BLOCKS_EMA',
+  activeStrategy: 'WEIGHTED',
   fastMA: 10,
   slowMA: 30,
   atrLength: 14,
@@ -214,7 +217,7 @@ export default function DashboardPage() {
         }
 
         try {
-          const candles = await fetchKlines(sym, currentTf, configRef.current.activeStrategy === 'LEO_2_1' ? 320 : 80);
+          const candles = await fetchKlines(sym, currentTf, barsFor(configRef.current.activeStrategy));
           if (!isCancelled && candles.length >= 35) {
             const latestCandle = candles[candles.length - 1];
             const currentCfg = configRef.current;
@@ -230,7 +233,81 @@ export default function DashboardPage() {
 
             // Evaluate strategy
             let sig: QuantSignal | null = null;
-            if (currentCfg.activeStrategy === 'ORDER_BLOCKS_EMA') {
+            if (currentCfg.activeStrategy === 'WEIGHTED') {
+              const read = scoreWeighted(candles, currentTf);
+              if (read && read.action !== 'HOLD') {
+                const long = read.action === 'BUY';
+                sig = {
+                  id: `weighted_${sym}`,
+                  symbol: sym,
+                  direction: long ? 'LONG' : 'SHORT',
+                  timeframe: currentTf,
+                  entryPrice: read.entry || latestCandle.c,
+                  currentPrice: latestCandle.c,
+                  slPrice: read.sl,
+                  tp1Price: read.tp[0],
+                  tp2Price: read.tp[1],
+                  tp3Price: read.tp[2],
+                  strengthScore: Math.abs(read.score),
+                  strategyName: 'WEIGHTED',
+                  timestamp: Date.now(),
+                  metrics: {
+                    buyerStrength: long ? 70 : 30,
+                    sellerStrength: long ? 30 : 70,
+                    rsiBuyersStrength: read.indicators.rsi >= 50 ? 'Strong' : 'Weak',
+                    rsiSellersStrength: read.indicators.rsi < 50 ? 'Strong' : 'Weak',
+                    relVolumePct: Math.round(Math.abs(read.groups.find((g) => g.id === 'participation')?.score ?? 0)),
+                    volumeStatus: Math.abs(read.groups.find((g) => g.id === 'participation')?.score ?? 0) > 20 ? 'High Volume' : 'Normal / Low',
+                    orderBlockNearby: Math.abs(read.groups.find((g) => g.id === 'structure')?.score ?? 0) > 15,
+                    atrValue: read.indicators.atr
+                  },
+                  confluence: {
+                    score: read.score,
+                    stars: read.stars,
+                    agree: read.agree,
+                    scripts: read.scripts.length,
+                    note: read.note,
+                    entryState: read.entryState,
+                    groups: read.groups
+                  }
+                };
+              } else if (read) {
+                sig = {
+                  id: `weighted_${sym}`,
+                  symbol: sym,
+                  direction: read.score >= 0 ? 'LONG' : 'SHORT',
+                  timeframe: currentTf,
+                  entryPrice: latestCandle.c,
+                  currentPrice: latestCandle.c,
+                  slPrice: latestCandle.c,
+                  tp1Price: latestCandle.c,
+                  tp2Price: latestCandle.c,
+                  tp3Price: latestCandle.c,
+                  strengthScore: Math.abs(read.score),
+                  strategyName: 'WEIGHTED',
+                  timestamp: Date.now(),
+                  metrics: {
+                    buyerStrength: 50,
+                    sellerStrength: 50,
+                    rsiBuyersStrength: 'Weak',
+                    rsiSellersStrength: 'Weak',
+                    relVolumePct: 100,
+                    volumeStatus: 'Normal / Low',
+                    orderBlockNearby: false,
+                    atrValue: read.indicators.atr
+                  },
+                  confluence: {
+                    score: read.score,
+                    stars: read.stars,
+                    agree: read.agree,
+                    scripts: read.scripts.length,
+                    note: read.note,
+                    entryState: 'flat',
+                    groups: read.groups
+                  }
+                };
+              }
+            } else if (currentCfg.activeStrategy === 'ORDER_BLOCKS_EMA') {
               sig = evaluateOrderBlocksEmaStrategy(candles, sym, currentTf, currentCfg);
             } else if (currentCfg.activeStrategy === 'VWAP_EMA') {
               sig = evaluateVwapEmaStrategy(candles, sym, currentTf, currentCfg);
@@ -249,7 +326,7 @@ export default function DashboardPage() {
             }
 
             // If no immediate strict cross, create ambient radar baseline reading so all pairs are scored
-            if (!sig) {
+            if (!sig && currentCfg.activeStrategy !== 'WEIGHTED') {
               const closes = candles.map((c) => c.c);
               const emaFastArr = calcEMA(closes, currentCfg.fastMA);
               const emaSlowArr = calcEMA(closes, currentCfg.slowMA);
@@ -325,7 +402,10 @@ export default function DashboardPage() {
               }
 
               // Auto-fill order if auto-trade enabled and score matches threshold
-              if (currentCfg.autoTradeEnabled && sig.strengthScore >= currentCfg.minScoreToExecute) {
+              const weightedOk =
+                sig.strategyName !== 'WEIGHTED' ||
+                (sig.confluence && sig.confluence.entryState !== 'flat');
+              if (currentCfg.autoTradeEnabled && weightedOk && sig.strengthScore >= currentCfg.minScoreToExecute) {
                 const didFill = paperEngine.handleSignalAutoTrade(sig, currentCfg);
                 if (didFill && currentCfg.soundEnabled) {
                   playSignalChime(sig.direction);
@@ -362,7 +442,7 @@ export default function DashboardPage() {
   const positivePnl = account.unrealizedPnl >= 0;
 
   return (
-    <div className="min-h-screen bg-[#07110f] text-slate-100 flex flex-col pb-16 selection:bg-emerald-500/30">
+    <div className="flex min-h-screen flex-col bg-bg pb-16 text-fg">
       {/* 3-Zone Top Header */}
       <Header
         account={account}
@@ -377,50 +457,46 @@ export default function DashboardPage() {
 
       {/* Floating Order Fill Toast Confirmation */}
       {fillToast && (
-        <div className="fixed bottom-6 right-6 z-50 max-w-md bg-[#080d1a] border border-emerald-500/50 rounded-xl p-3.5 shadow-2xl glow-emerald flex items-start gap-3 animate-bounce">
-          <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 mt-1 shrink-0 animate-ping" />
-          <div className="font-mono text-xs">
-            <span className="font-bold text-white block">
-              ⚡ LIVE SIMULATION ORDER FILLED: #{fillToast.id?.slice(-6) || 'FILLED'}
-            </span>
-            <p className="text-emerald-300 mt-0.5">
-              {fillToast.type} {fillToast.direction} {fillToast.symbol} @ ${formatPrice(fillToast.fillPrice)}
-            </p>
-            <span className="text-[10px] text-slate-400 block mt-1">
-              Margin: ${(fillToast.margin || 0).toFixed(2)} · {fillToast.leverage}x Lev · Slippage: 0.02%
-            </span>
-          </div>
+        <div className="fixed bottom-6 right-4 z-50 max-w-sm rounded-2xl border border-line bg-surface p-4 shadow-sm">
+          <p className="text-sm font-medium">Paper order filled</p>
+          <p className="mt-1 text-sm text-muted">
+            {fillToast.type.replaceAll('_', ' ')} {fillToast.direction} {fillToast.symbol} at ${formatPrice(fillToast.fillPrice)}
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            Margin ${ (fillToast.margin || 0).toFixed(2) } · {fillToast.leverage}x
+          </p>
         </div>
       )}
 
       {/* Main Container */}
-      <main className="mx-auto flex w-full max-w-[1720px] flex-1 flex-col gap-7 px-4 py-6 sm:px-7 sm:py-8 lg:px-10">
-        <section className="relative overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-br from-[#18372c] via-[#10251e] to-[#0c1a17] p-5 shadow-[0_28px_90px_rgba(0,0,0,.22)] sm:p-8 lg:p-10">
-          <div className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-[#b9f6d0]/10 blur-3xl" />
-          <div className="relative grid gap-8 lg:grid-cols-[1.25fr_.75fr] lg:items-end">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 py-5 sm:px-6">
+        <section className="rounded-3xl border border-line bg-surface p-5">
+          <p className="text-sm text-muted">Twenty scripts, five weights. Stars come from the score, not the vote count.</p>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
-              <div className="mb-4 flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#b9f6d0]"><span className="live-pulse h-2 w-2 rounded-full bg-[#67e69a]" />24/7 scanner active<span className="text-white/25">/</span><span className="text-[#9bb3a8]">Simulation first</span></div>
-              <h2 className="max-w-2xl text-3xl font-semibold leading-[1.02] tracking-[-0.055em] text-white sm:text-5xl">Find the signal<br /><span className="text-[#b9f6d0]">before the noise.</span></h2>
-              <p className="mt-5 max-w-xl text-sm leading-6 text-[#b7c9bf] sm:text-base">Scan the perpetual universe, understand the selected market, and execute a paper trade only when the evidence earns it.</p>
-              <div className="mt-7 flex flex-wrap items-center gap-3"><button onClick={() => setIsManualAnalysisOpen(true)} className="pressable rounded-full bg-white px-5 py-3 text-sm font-semibold text-[#0b1715] hover:bg-[#b9f6d0]">Open market analysis</button><button onClick={() => setIsBacktestOpen(true)} className="pressable rounded-full border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Review a backtest <span className="ml-1 text-[#ffd38a]">→</span></button></div>
+              <p className="text-xs text-muted">Pairs</p>
+              <p className="text-2xl font-semibold tabular-nums">{availablePairs.length}</p>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-black/15 p-4"><span className="text-[10px] uppercase tracking-[0.14em] text-[#9bb3a8]">Pairs</span><strong className="mt-2 block text-2xl font-semibold tabular-nums text-white">{availablePairs.length}</strong><span className="mt-1 block text-[11px] text-[#9bb3a8]">available to scan</span></div>
-              <div className="rounded-2xl border border-white/10 bg-black/15 p-4"><span className="text-[10px] uppercase tracking-[0.14em] text-[#9bb3a8]">Signals</span><strong className="mt-2 block text-2xl font-semibold tabular-nums text-[#b9f6d0]">{highConvictionCount || '—'}</strong><span className="mt-1 block text-[11px] text-[#9bb3a8]">80+ conviction</span></div>
-              <div className="rounded-2xl border border-white/10 bg-black/15 p-4"><span className="text-[10px] uppercase tracking-[0.14em] text-[#9bb3a8]">Paper equity</span><strong className="mt-2 block text-2xl font-semibold tabular-nums text-white">${account.equity.toLocaleString('en-US', { maximumFractionDigits: 0 })}</strong><span className="mt-1 block text-[11px] text-[#9bb3a8]">simulation account</span></div>
-              <div className="rounded-2xl border border-white/10 bg-black/15 p-4"><span className="text-[10px] uppercase tracking-[0.14em] text-[#9bb3a8]">Open PnL</span><strong className={`mt-2 block text-2xl font-semibold tabular-nums ${positivePnl ? 'text-[#b9f6d0]' : 'text-[#ff9fae]'}`}>{positivePnl ? '+' : ''}${account.unrealizedPnl.toFixed(2)}</strong><span className="mt-1 block text-[11px] text-[#9bb3a8]">{positions.length} active position{positions.length === 1 ? '' : 's'}</span></div>
+            <div>
+              <p className="text-xs text-muted">High conviction</p>
+              <p className="text-2xl font-semibold tabular-nums">{highConvictionCount || '—'}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted">Paper equity</p>
+              <p className="text-2xl font-semibold tabular-nums">${account.equity.toLocaleString('en-US', { maximumFractionDigits: 0 })}</p>
+            </div>
+            <div>
+              <p className="text-xs text-muted">Open PnL</p>
+              <p className={`text-2xl font-semibold tabular-nums ${positivePnl ? 'text-green' : 'text-red'}`}>
+                {positivePnl ? '+' : ''}${account.unrealizedPnl.toFixed(2)}
+              </p>
             </div>
           </div>
+          <p className="mt-4 text-sm text-muted">
+            {selectedSymbol} · {currentTf}
+            {isScanning ? ` · sweeping ${currentScanningSymbol || 'pairs'} ${scanProgress}%` : ''}
+          </p>
         </section>
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/8 bg-white/[.025] px-4 py-3 text-xs text-[#9bb3a8]"><span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#67e69a]" />Selected market: <strong className="text-white">{selectedSymbol}</strong> · timeframe {currentTf}</span><span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#b9f6d0]">{isScanning ? `Sweeping ${currentScanningSymbol || 'pairs'} · ${scanProgress}%` : 'Scanner paused'}</span></div>
-        {/* 2D Pacman Flare Strip */}
-        <ErrorBoundary>
-          <PacmanQuantStrip
-            lastDirection={latestSignal?.direction || 'LONG'}
-            activePairsCount={availablePairs.length}
-            openPositionsCount={positions.length}
-          />
-        </ErrorBoundary>
 
         {/* Top Split: Grok Quant Telemetry Feed & Order Blocks Visualizer Chart */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">

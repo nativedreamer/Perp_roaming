@@ -55,10 +55,19 @@ export interface QuantSignal {
   tp2Price: number;
   tp3Price: number;
   strengthScore: number; // 0-100
-  strategyName: 'ORDER_BLOCKS_EMA' | 'VWAP_EMA' | 'HYBRID_CONFLUENCE' | 'LEO_2_1';
+  strategyName: 'ORDER_BLOCKS_EMA' | 'VWAP_EMA' | 'HYBRID_CONFLUENCE' | 'LEO_2_1' | 'WEIGHTED';
   timestamp: number;
   metrics: SignalMetrics;
   orderBlocks?: OrderBlockInfo[];
+  confluence?: {
+    score: number;
+    stars: number;
+    agree: number;
+    scripts: number;
+    note: string;
+    entryState: string;
+    groups: { id: string; label: string; weight: number; score: number }[];
+  };
 }
 
 export interface PaperPosition {
@@ -126,7 +135,7 @@ export interface PaperAccount {
 }
 
 export interface StrategyConfig {
-  activeStrategy: 'ORDER_BLOCKS_EMA' | 'VWAP_EMA' | 'HYBRID_CONFLUENCE' | 'LEO_2_1';
+  activeStrategy: 'ORDER_BLOCKS_EMA' | 'VWAP_EMA' | 'HYBRID_CONFLUENCE' | 'LEO_2_1' | 'WEIGHTED';
   // EMA Cross & Order Blocks inputs (Pine Script v6)
   fastMA: number; // 10
   slowMA: number; // 30

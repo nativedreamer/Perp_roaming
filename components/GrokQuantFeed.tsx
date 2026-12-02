@@ -28,13 +28,13 @@ export const GrokQuantFeed: React.FC<GrokQuantFeedProps> = ({
       id: 'log-1',
       timestamp: new Date().toLocaleTimeString(),
       type: 'STRATEGY',
-      message: 'Grok Quant Engine initialized. Model: High-Frequency Volumetric Order Blocks + EMA 10/30 (Pine Script v6).'
+      message: 'Weighted book is on. Direction, trigger, structure, higher timeframe, and participation.'
     },
     {
       id: 'log-2',
       timestamp: new Date().toLocaleTimeString(),
       type: 'RISK',
-      message: 'Paper Execution Engine synced: $10,000 initial equity ready. Multi-tier exits armed (TP1 33%, TP2 33%, TP3 34%).'
+      message: 'Paper account is ready at $10,000. Scale-outs stay at 33%, 33%, and 34%.'
     },
     {
       id: 'log-3',
@@ -42,7 +42,7 @@ export const GrokQuantFeed: React.FC<GrokQuantFeedProps> = ({
       type: 'ANALYSIS',
       symbol: 'BTCUSDT',
       score: 84,
-      message: 'Sweeping Binance Perpetual order books. Order Block confluence threshold: 0.5x ATR. Monitoring liquidity sweeps.'
+      message: 'Sweeping Binance USDT perpetuals. A flat read stays on the desk. Stars follow the score, not the vote count.'
     }
   ]);
 
@@ -83,60 +83,63 @@ export const GrokQuantFeed: React.FC<GrokQuantFeedProps> = ({
   }, [latestFill]);
 
   return (
-    <div className="glass-surface rounded-[26px] p-3 sm:p-4 shadow-xl flex flex-col h-[280px]">
-      {/* Header */}
-      <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800">
-        <div className="flex items-center gap-2">
-          <div className="p-1 rounded bg-cyan-950/60 text-cyan-400 border border-cyan-500/30">
-            <Bot className="w-4 h-4" />
-          </div>
-          <div>
-            <span className="font-mono text-xs font-bold text-white tracking-wide flex items-center gap-1.5">
-              GROK QUANT BOT TELEMETRY
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            </span>
-            <p className="text-[10px] text-slate-400 font-mono">Real-time algorithmic stream · Execution routing</p>
-          </div>
+    <div className="glass-surface flex h-[360px] flex-col rounded-3xl p-4">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <div>
+          <p className="text-xs text-muted">Weighted read</p>
+          <p className="text-sm font-semibold">{latestSignal?.symbol || 'Waiting for a pair'}</p>
         </div>
-
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950/80 text-cyan-300 border border-cyan-500/30">
-            STRATEGY: {strategyName === 'ORDER_BLOCKS_EMA' ? 'OB + EMA v6' : strategyName}
-          </span>
-        </div>
+        <p className="text-xs text-muted">{strategyName === 'WEIGHTED' ? '20 scripts' : strategyName}</p>
       </div>
+      {latestSignal?.confluence && (
+        <ul className="mb-3 space-y-2">
+          {latestSignal.confluence.groups.map((group) => (
+            <li key={group.id} className="flex items-center justify-between text-sm">
+              <span>
+                {group.label}
+                <span className="text-muted"> · {group.weight}%</span>
+              </span>
+              <span className="font-medium tabular-nums">
+                {group.score > 0 ? '+' : ''}
+                {group.score}
+              </span>
+            </li>
+          ))}
+          <li className="text-xs leading-5 text-muted">{latestSignal.confluence.note}</li>
+        </ul>
+      )}
 
       {/* Log Feed */}
       <div
         ref={feedRef}
-        className="flex-1 overflow-y-auto space-y-2 pr-1 font-mono text-[11px] leading-relaxed"
+        className="flex-1 overflow-y-auto space-y-2 pr-1 text-[11px] leading-relaxed"
       >
         {logs.map((log) => {
-          let badgeColor = 'text-cyan-400 border-cyan-500/30 bg-cyan-950/40';
-          let icon = <Terminal className="w-3 h-3 text-cyan-400 shrink-0" />;
+          let badgeColor = 'text-fg border-line bg-fill';
+          let icon = <Terminal className="w-3 h-3 text-fg shrink-0" />;
 
           if (log.type === 'ORDER_FILL') {
-            badgeColor = 'text-emerald-400 border-emerald-500/40 bg-emerald-950/50';
-            icon = <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />;
+            badgeColor = 'text-green border-line bg-green-soft';
+            icon = <CheckCircle2 className="w-3 h-3 text-green shrink-0" />;
           } else if (log.type === 'RISK') {
-            badgeColor = 'text-amber-400 border-amber-500/30 bg-amber-950/40';
-            icon = <ShieldAlert className="w-3 h-3 text-amber-400 shrink-0" />;
+            badgeColor = 'text-muted border-amber-500/30 bg-fill';
+            icon = <ShieldAlert className="w-3 h-3 text-muted shrink-0" />;
           }
 
           return (
             <div
               key={log.id}
-              className="p-1.5 rounded bg-[#0a1122] border border-slate-800/80 flex items-start gap-2 hover:border-cyan-500/30 transition-colors"
+              className="p-1.5 rounded bg-fill border border-line flex items-start gap-2 hover:border-line transition-colors"
             >
               <div className="mt-0.5">{icon}</div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-[10px] text-slate-500">{log.timestamp}</span>
+                  <span className="text-[10px] text-muted">{log.timestamp}</span>
                   {log.symbol && (
-                    <span className="font-bold text-white text-[11px]">{log.symbol}</span>
+                    <span className="font-bold text-fg text-[11px]">{log.symbol}</span>
                   )}
                   {log.score !== undefined && (
-                    <span className={`text-[9px] px-1 rounded border ${log.score >= 80 ? 'text-emerald-400 border-emerald-500/30 bg-emerald-950/40' : 'text-amber-400 border-amber-500/30 bg-amber-950/40'}`}>
+                    <span className={`text-[9px] px-1 rounded border ${log.score >= 80 ? 'text-green border-line bg-green-soft' : 'text-muted border-amber-500/30 bg-fill'}`}>
                       {log.score}/100
                     </span>
                   )}
@@ -144,7 +147,7 @@ export const GrokQuantFeed: React.FC<GrokQuantFeedProps> = ({
                     {log.type}
                   </span>
                 </div>
-                <p className="text-slate-300 break-words">{log.message}</p>
+                <p className="text-muted break-words">{log.message}</p>
               </div>
             </div>
           );

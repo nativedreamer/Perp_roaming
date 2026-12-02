@@ -157,29 +157,27 @@ export const BacktestModal: React.FC<BacktestModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#080d1a] border border-cyan-500/30 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+      <div className="bg-surface border border-line rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-slate-800">
+        <div className="flex items-center justify-between p-4 border-b border-line">
           <div className="flex items-center gap-2">
-            <BarChart2 className="w-5 h-5 text-cyan-400" />
-            <h3 className="font-mono text-sm font-bold text-white">
-              PINE SCRIPT v6 HISTORICAL BACKTEST ENGINE
-            </h3>
+            <BarChart2 className="w-5 h-5 text-fg" />
+            <h3 className="text-base font-semibold">Backtest</h3>
           </div>
-          <button onClick={onClose} className="p-1 rounded text-slate-400 hover:text-white">
+          <button onClick={onClose} className="p-1 rounded text-muted hover:text-fg">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Configuration inputs */}
-        <div className="p-4 bg-[#050811] border-b border-slate-800 grid grid-cols-3 gap-3 font-mono text-xs">
+        <div className="p-4 bg-fill border-b border-line grid grid-cols-3 gap-3 text-xs">
           <div>
-            <label className="text-[10px] text-slate-400 block mb-1">Perpetual Pair</label>
+            <label className="text-[10px] text-muted block mb-1">Perpetual Pair</label>
             <select
               value={selectedPair}
               onChange={e => setSelectedPair(e.target.value)}
-              className="w-full bg-[#0a0f1d] border border-slate-800 rounded p-1.5 text-white"
+              className="w-full bg-fill border border-line rounded p-1.5 text-fg"
             >
               {POPULAR_PERP_PAIRS.map(p => (
                 <option key={p} value={p}>{p}</option>
@@ -188,11 +186,11 @@ export const BacktestModal: React.FC<BacktestModalProps> = ({
           </div>
 
           <div>
-            <label className="text-[10px] text-slate-400 block mb-1">Timeframe</label>
+            <label className="text-[10px] text-muted block mb-1">Timeframe</label>
             <select
               value={timeframe}
               onChange={e => setTimeframe(e.target.value)}
-              className="w-full bg-[#0a0f1d] border border-slate-800 rounded p-1.5 text-white"
+              className="w-full bg-fill border border-line rounded p-1.5 text-fg"
             >
               <option value="1m">1m</option>
               <option value="5m">5m</option>
@@ -202,11 +200,11 @@ export const BacktestModal: React.FC<BacktestModalProps> = ({
           </div>
 
           <div>
-            <label className="text-[10px] text-slate-400 block mb-1">Candles Limit</label>
+            <label className="text-[10px] text-muted block mb-1">Candles Limit</label>
             <select
               value={barsCount}
               onChange={e => setBarsCount(Number(e.target.value))}
-              className="w-full bg-[#0a0f1d] border border-slate-800 rounded p-1.5 text-white"
+              className="w-full bg-fill border border-line rounded p-1.5 text-fg"
             >
               <option value={200}>200 Bars</option>
               <option value={500}>500 Bars</option>
@@ -216,11 +214,11 @@ export const BacktestModal: React.FC<BacktestModalProps> = ({
         </div>
 
         {/* Action Button */}
-        <div className="p-4 border-b border-slate-800 flex justify-end">
+        <div className="p-4 border-b border-line flex justify-end">
           <button
             onClick={runSimulation}
             disabled={loading}
-            className="py-2 px-5 rounded-xl bg-gradient-to-r from-cyan-600 to-emerald-500 hover:from-cyan-500 hover:to-emerald-400 text-white font-mono text-xs font-bold flex items-center gap-2 shadow-[0_0_12px_rgba(0,240,255,0.3)] disabled:opacity-50"
+            className="flex min-h-11 items-center gap-2 rounded-xl bg-fg px-5 text-sm font-medium text-bg disabled:opacity-50"
           >
             <Play className="w-4 h-4" />
             {loading ? 'Simulating on Binance Klines...' : 'Run Historical Backtest'}
@@ -228,36 +226,36 @@ export const BacktestModal: React.FC<BacktestModalProps> = ({
         </div>
 
         {/* Results */}
-        <div className="p-4 overflow-y-auto flex-1 font-mono text-xs space-y-4">
+        <div className="p-4 overflow-y-auto flex-1 text-xs space-y-4">
           {result ? (
             <div className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="p-2.5 rounded bg-[#0a0f1d] border border-slate-800">
-                  <span className="text-[10px] text-slate-500 block">Total Fills</span>
-                  <span className="text-base font-bold text-white">{result.trades.length}</span>
+                <div className="p-2.5 rounded bg-fill border border-line">
+                  <span className="text-[10px] text-muted block">Total Fills</span>
+                  <span className="text-base font-bold text-fg">{result.trades.length}</span>
                 </div>
-                <div className="p-2.5 rounded bg-[#0a0f1d] border border-slate-800">
-                  <span className="text-[10px] text-slate-500 block">Win Rate</span>
-                  <span className="text-base font-bold text-emerald-400">{result.winRate.toFixed(1)}%</span>
+                <div className="p-2.5 rounded bg-fill border border-line">
+                  <span className="text-[10px] text-muted block">Win Rate</span>
+                  <span className="text-base font-bold text-green">{result.winRate.toFixed(1)}%</span>
                 </div>
-                <div className="p-2.5 rounded bg-[#0a0f1d] border border-slate-800">
-                  <span className="text-[10px] text-slate-500 block">Profit Factor</span>
-                  <span className="text-base font-bold text-cyan-300">{result.profitFactor.toFixed(2)}</span>
+                <div className="p-2.5 rounded bg-fill border border-line">
+                  <span className="text-[10px] text-muted block">Profit Factor</span>
+                  <span className="text-base font-bold text-fg">{result.profitFactor.toFixed(2)}</span>
                 </div>
-                <div className="p-2.5 rounded bg-[#0a0f1d] border border-slate-800">
-                  <span className="text-[10px] text-slate-500 block">Net PnL</span>
-                  <span className={`text-base font-bold ${result.flatEquity >= 10000 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                <div className="p-2.5 rounded bg-fill border border-line">
+                  <span className="text-[10px] text-muted block">Net PnL</span>
+                  <span className={`text-base font-bold ${result.flatEquity >= 10000 ? 'text-green' : 'text-red'}`}>
                     ${(result.flatEquity - 10000).toFixed(2)}
                   </span>
                 </div>
               </div>
 
-              <div className="p-3 rounded bg-[#0a0f1d] border border-cyan-500/20 text-slate-300 text-[11px] leading-relaxed">
-                Strategy: <strong>EMA {config.fastMA}/{config.slowMA} Cross + Volumetric Order Blocks</strong>. Fills tested on <strong>{result.bars} {result.timeframe} candles</strong> for {result.symbol}. TP1 hits: <strong className="text-emerald-400">{result.tp1Hits}</strong> · SL hits: <strong className="text-rose-400">{result.slHits}</strong>.
+              <div className="p-3 rounded bg-fill border border-line text-muted text-[11px] leading-relaxed">
+                Strategy: <strong>EMA {config.fastMA}/{config.slowMA} Cross + Volumetric Order Blocks</strong>. Fills tested on <strong>{result.bars} {result.timeframe} candles</strong> for {result.symbol}. TP1 hits: <strong className="text-green">{result.tp1Hits}</strong> · SL hits: <strong className="text-red">{result.slHits}</strong>.
               </div>
             </div>
           ) : (
-            <div className="text-center py-12 text-slate-500 text-xs">
+            <div className="text-center py-12 text-muted text-xs">
               Click &quot;Run Historical Backtest&quot; to test order fills across historical Binance candles.
             </div>
           )}
