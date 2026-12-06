@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Candle, QuantSignal, StrategyConfig } from '../lib/types';
-import { fetchKlines, normalizeSymbol, INITIAL_POPULAR_PAIRS } from '../lib/binanceApi';
+import { fetchKlines, normalizeSymbol, INITIAL_POPULAR_PAIRS } from '../lib/bybitApi';
 import { evaluateOrderBlocksEmaStrategy } from '../lib/strategies/orderBlocksEmaStrategy';
 import { evaluateVwapEmaStrategy } from '../lib/strategies/vwapEmaStrategy';
 import { calcATR, calcEMA, calcRSI, calcVWAP, calcSMA, formatPrice } from '../lib/indicators';

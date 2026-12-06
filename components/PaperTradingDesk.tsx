@@ -26,7 +26,7 @@ interface PaperTradingDeskProps {
   config: StrategyConfig;
   onUpdateConfig: (newConfig: Partial<StrategyConfig>) => void;
   selectedSymbol: string;
-  currentPrice: number;
+  currentPrice: number | null;
   currentAtr: number;
   timeframe?: string;
   onSelectTimeframe?: (tf: string) => void;

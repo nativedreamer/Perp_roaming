@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BacktestResult, StrategyConfig } from '../lib/types';
-import { fetchFundingRate, fetchKlines, POPULAR_PERP_PAIRS } from '../lib/binanceApi';
+import { fetchFundingRate, fetchKlines, POPULAR_PERP_PAIRS } from '../lib/bybitApi';
 import { calcATR, calcEMA, calcRSI, calcSMA, formatPrice } from '../lib/indicators';
 import { computeOrderBlocks, isNearOrderBlock } from '../lib/strategies/orderBlocksEmaStrategy';
 import { X, Play, Download, CheckCircle2, TrendingUp, BarChart2 } from 'lucide-react';
@@ -221,7 +221,7 @@ export const BacktestModal: React.FC<BacktestModalProps> = ({
             className="flex min-h-11 items-center gap-2 rounded-xl bg-fg px-5 text-sm font-medium text-bg disabled:opacity-50"
           >
             <Play className="w-4 h-4" />
-            {loading ? 'Simulating on Binance Klines...' : 'Run Historical Backtest'}
+            {loading ? 'Simulating on Bybit Klines...' : 'Run Historical Backtest'}
           </button>
         </div>
 
@@ -256,7 +256,7 @@ export const BacktestModal: React.FC<BacktestModalProps> = ({
             </div>
           ) : (
             <div className="text-center py-12 text-muted text-xs">
-              Click &quot;Run Historical Backtest&quot; to test order fills across historical Binance candles.
+              Click &quot;Run Historical Backtest&quot; to test order fills across historical Bybit candles.
             </div>
           )}
         </div>

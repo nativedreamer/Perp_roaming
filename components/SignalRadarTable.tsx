@@ -145,7 +145,7 @@ export const SignalRadarTable: React.FC<SignalRadarTableProps> = ({
       <div className="overflow-x-auto">
         {filteredSignals.length === 0 ? (
           <div className="p-8 text-center bg-fill rounded-lg border border-line text-xs text-muted">
-            {isScanning ? 'Radar is actively sweeping Binance Perpetual order books...' : 'No active pairs matching this filter.'}
+            {isScanning ? 'Radar is actively sweeping Bybit Perpetual markets...' : 'No active pairs matching this filter.'}
           </div>
         ) : (
           <table className="w-full text-left text-xs border-collapse">

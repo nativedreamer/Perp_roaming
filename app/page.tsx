@@ -6,7 +6,7 @@ import {
   fetchKlines,
   INITIAL_POPULAR_PAIRS,
   fetchAllAvailablePerpPairs
-} from '../lib/binanceApi';
+} from '../lib/bybitApi';
 import { evaluateOrderBlocksEmaStrategy } from '../lib/strategies/orderBlocksEmaStrategy';
 import { evaluateVwapEmaStrategy } from '../lib/strategies/vwapEmaStrategy';
 import { evaluateLeo21Strategy } from '../lib/strategies/leo21Strategy';
@@ -78,7 +78,7 @@ export default function DashboardPage() {
 
   const [selectedSymbol, setSelectedSymbol] = useState<string>('BTCUSDT');
   const [activeCandles, setActiveCandles] = useState<Candle[]>([]);
-  const [currentPrice, setCurrentPrice] = useState<number>(84200);
+  const [currentPrice, setCurrentPrice] = useState<number | null>(null);
   const [currentAtr, setCurrentAtr] = useState<number>(350);
 
   // Screener status
@@ -161,6 +161,9 @@ export default function DashboardPage() {
 
   // Fetch candles for the actively selected pair
   const loadPairData = async (symbol: string, tf: string = currentTf) => {
+    setCurrentPrice(null);
+    setCurrentAtr(0);
+    setActiveCandles([]);
     try {
       const candles = await fetchKlines(symbol, tf, 120);
       if (candles.length > 0) {
@@ -545,7 +548,7 @@ export default function DashboardPage() {
           />
         </ErrorBoundary>
 
-        {/* Bottom: 24/7 Binance Futures Signal Radar Table (Scanning all available pairs) */}
+        {/* Bottom: 24/7 Bybit Linear Perpetual Signal Radar Table (Scanning all available pairs) */}
         <ErrorBoundary>
           <SignalRadarTable
             signals={signals}

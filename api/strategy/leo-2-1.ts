@@ -22,21 +22,8 @@ function parseCandles(value: unknown): any[] | null {
 }
 
 async function fetchFuturesCandles(symbol: string, interval: string, limit: number): Promise<any[]> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const url = `https://fapi.binance.com/fapi/v1/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${limit}`;
-    const response = await Promise.race([
-      fetch(url, { headers: { accept: 'application/json' }, signal: controller.signal }),
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Binance Futures request timed out')), 8000))
-    ]);
-    if (!response.ok) throw new Error(`Binance returned ${response.status}`);
-    const candles = parseCandles(await response.json());
-    if (!candles || candles.length === 0) throw new Error('No futures candles returned');
-    return candles;
-  } finally {
-    clearTimeout(timeout);
-  }
+  const { fetchKlines } = await import('../../lib/bybitApi');
+  return fetchKlines(symbol, interval, limit);
 }
 
 function json(body: unknown, status = 200) {
@@ -70,7 +57,7 @@ export default async function handler(request: Request): Promise<Response> {
       commissionRatePct: Number(body.commissionRatePct || query.get('commissionRatePct') || 0.05),
       slippageTicks: Number(body.slippageTicks || query.get('slippageTicks') || 1)
     }, Number(body.equity || query.get('equity') || 10000));
-    return json({ ok: true, strategy: 'LEO_2_1', source: suppliedCandles ? 'request' : 'binance-futures', symbol, timeframe, candleCount: candles.length, confirmedCandleTime: candles[candles.length - 2]?.t ?? null, ...snapshot });
+    return json({ ok: true, strategy: 'LEO_2_1', source: suppliedCandles ? 'request' : 'bybit-linear-perpetual', symbol, timeframe, candleCount: candles.length, confirmedCandleTime: candles[candles.length - 2]?.t ?? null, ...snapshot });
   } catch (error: any) {
     return json({ ok: false, error: error?.message || 'Unable to evaluate strategy' }, 400);
   }

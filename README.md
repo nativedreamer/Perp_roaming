@@ -1,13 +1,13 @@
-# Perp Roaming - 24/7 Binance Futures Quant Radar & Paper Trading Bot
+# Perp Roaming - 24/7 Bybit Linear Perpetual Quant Radar & Paper Trading Bot
 
 A high-frequency quantitative perpetual futures radar and automated paper-trading terminal built with React 19, TypeScript, Tailwind CSS, and Vite. Configured for zero-config **Vercel** deployment.
 
 ## 🚀 Key Features
 
 1. **Unlimited Perpetual Pairs Scanner (Dynamic Discovery):**
-   - Continuously monitors **all available perpetual / USDT pairs** on Binance without artificial pair limits.
+   - Continuously monitors **all available perpetual / USDT pairs** on Bybit without artificial pair limits.
    - Initialized with 120+ high-liquidity perpetual pairs and dynamically pulls the entire perpetual universe, cycling round-robin 24/7.
-   - Built-in rate limiting and fallback resilience.
+   - Uses live response validation and explicit unavailable-data errors; it never substitutes mock prices or candles.
 
 2. **Dual Quantitative Strategies:**
    - **Volumetric Order Blocks + EMA (Pine Script Port):** Bullish/Bearish Order Blocks detection, EMA 20/50/200 trend alignment, volume delta threshold, breaker blocks, and liquidity sweeps.
@@ -32,7 +32,7 @@ A high-frequency quantitative perpetual futures radar and automated paper-tradin
 - **Framework:** React 19 + TypeScript + Vite 8
 - **Styling:** Tailwind CSS v4 + Framer Motion
 - **Icons:** Lucide React
-- **Data Source:** Binance Public REST API (CORS enabled with multi-node fallback)
+- **Data Source:** Bybit V5 Public REST API (linear USDT perpetuals)
 - **Deployment:** Vercel (or static hosting)
 
 ---

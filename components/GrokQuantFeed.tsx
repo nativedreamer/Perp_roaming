@@ -42,7 +42,7 @@ export const GrokQuantFeed: React.FC<GrokQuantFeedProps> = ({
       type: 'ANALYSIS',
       symbol: 'BTCUSDT',
       score: 84,
-      message: 'Sweeping Binance USDT perpetuals. A flat read stays on the desk. Stars follow the score, not the vote count.'
+      message: 'Sweeping Bybit USDT perpetuals. A flat read stays on the desk. Stars follow the score, not the vote count.'
     }
   ]);
 

@@ -35,7 +35,7 @@ export type Pair = {
   klass: AssetClass;
   biquote?: string;
   yahoo?: string;
-  binance?: string;
+  bybit?: string;
   coinbase?: string;
   twelve?: string;
 };

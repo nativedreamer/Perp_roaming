@@ -2,7 +2,7 @@
 
 ## Product direction
 
-Reframe the existing perpetual futures scanner and paper-trading terminal as a calm, high-signal precision cockpit. Preserve all current Binance data loading, unlimited-pair scanning, strategy evaluation, paper execution, charting, manual analysis, backtesting, settings, sound feedback, and modal flows. Redesign the presentation layer so the user can move from market context to a selected pair to execution without fighting a wall of neon instrumentation.
+Reframe the existing perpetual futures scanner and paper-trading terminal as a calm, high-signal precision cockpit. Preserve all current Bybit data loading, unlimited-pair scanning, strategy evaluation, paper execution, charting, manual analysis, backtesting, settings, sound feedback, and modal flows. Redesign the presentation layer so the user can move from market context to a selected pair to execution without fighting a wall of neon instrumentation.
 
 ## Design
 
